@@ -1,112 +1,208 @@
-# RunTrack
+# FitQuest
 
-RunTrack is a Fitness Tracking app utilizing modern Android technologies, including
-Jetpack Compose, MVVM architecture, and Google Maps API. The app allows users to
-track their running activities, displaying real-time routes on an interactive map
-while storing essential statistics using Room database.
+**Turn your daily walks into an adventure. Capture territories, compete with friends, and stay fit.**
 
-## Features
-1. Live tracking of running activity using GPS.
-2. Tracking of user's running path in Map using Google Map Compose library.
-3. Using Foreground Service, even the user closed the app and remove
-   from the background, this app stills continue to track user running stats.
-4. Room database to store and manage running statistics.
-5. Handling nested navigation, Deep linking, conditional navigation to on
-   boarding screen using Jetpack Navigation Component.
-6. New Jetpack Compose image picker - helps to pick image
-   without any permission.
-7. Paging3 integration.
-8. Dynamic color support in dark and light theme.
-9. Weekly Statistics with filters in graph.
+![FitQuest Poster](images/poster_of_the%20app.jpeg)
 
-## Screenshot
+---
 
-|                                                                                                                         |                                                                                                               |                                                                                                                |
-|-------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| ![run_track_home_ss](https://github.com/user-attachments/assets/6a104b92-06ac-40fd-9b32-0b85d9544446)                   | ![runtrack_live_tracking_ss](https://github.com/user-attachments/assets/fd86f2cb-4114-41c5-ac43-06005cfcfbe9) | ![runtrack_running_info_ss](https://github.com/user-attachments/assets/78e422ba-b6dd-41a6-8ccc-045a99658aae)   |
-| ![run_track_statistics_ss](https://github.com/sDevPrem/run-track/assets/130966261/b9d92744-7de1-461e-b96f-56950689e0a4) | ![runtrack_profile_ss](https://github.com/user-attachments/assets/0574c8e1-87a3-4858-9c09-5a347d4b5c02)       | ![runtrack_all_run_screen_ss](https://github.com/user-attachments/assets/58b6d8c6-bca2-40b4-ade8-e05e0e4ceec9) |
+## Important Links
 
-## Package Structure
+**[Figma Design ](https://www.figma.com/proto/0v6kcp24Z7cpbBQMf6Fe8o/fitquest?page-id=2%3A90&node-id=2-588&p=f&viewport=42%2C470%2C0.76&t=50131GTe5pSJDBjQ-1&scaling=scale-down&content-scaling=fixed)**
 
-* [`background`](app/src/main/java/com/sdevprem/runtrack/background): Handles background related
-  process like service.
-* [`data`](app/src/main/java/com/sdevprem/runtrack/data): Responsible for producing data. Contains
-  entity, database and tracking related classes.
-    * [`tracking`](app/src/main/java/com/sdevprem/runtrack/data/tracking): Classes that handles
-      tracking like location tracking.
-* [`di`](app/src/main/java/com/sdevprem/runtrack/di) : Hilt Modules.
-* [`domain`](app/src/main/java/com/sdevprem/runtrack/domain): Contains common use case and
-  interfaces.
-* [`ui`](app/src/main/java/com/sdevprem/runtrack/ui): UI Layer of the app.
-    * `nav`: Contains app navigation and destinations.
-    * `screen`: Contains UI.
-    * `theme`: Material3 theme.
-    * `common`: UI utility classes and common components.
-* [`common`](app/src/main/java/com/sdevprem/runtrack/common): Utility class used across the app.
+**Demo Videos:**
+- **[Mobile App Demo](https://youtube.com/shorts/4xjaG_Wc9VE?si=izOX_g5_AKefWgim)** - See the app in action on mobile
+- **[Info Video](https://youtube.com/shorts/b7mNNS133wg?si=XsNpP-_wqEeifIlR)** - Quick overview of FitQuest
+- **[Tab Screen Demo](https://youtu.be/nBJ5zjbP88g?si=0G2GUdb8mwci6Xdf)** - Complete walkthrough of all features
 
-## Build With
+---
 
-[Kotlin](https://kotlinlang.org/):
-As the programming language.
+## The Problem
 
-[Jetpack Compose](https://developer.android.com/jetpack/compose) :
-To build UI.
+Most fitness apps are boring. They track steps and calories, but they don't make exercise feel exciting. People lose motivation quickly because there's no real engagement beyond numbers on a screen.
 
-[Jetpack Navigation](https://developer.android.com/jetpack/compose/navigation) :
-For navigation between screens and deep linking.
+Walking and running should feel like an adventure, not a chore. We needed something that turns physical activity into a game you actually want to play.
 
-[Room](https://developer.android.com/jetpack/androidx/releases/room) :
-To store and manage running statistics.
+---
 
-[Google Maps API](https://developers.google.com/maps/documentation/android-sdk) :
-To track user's running activity such as speed, distance and path on the map.
+## Our Solution
 
-[Hilt](https://developer.android.com/training/dependency-injection/hilt-android) :
-For injecting dependencies.
+FitQuest is a gamified fitness app that transforms your neighborhood into a playable map. As you walk or run through different areas, you capture territories and earn points. The more you move, the more you own.
 
-[Preferences DataStore](https://developer.android.com/topic/libraries/architecture/datastore) :
-To store user related data.
+It combines fitness tracking with real-world exploration and friendly competition. Every step counts toward claiming new territories and climbing the leaderboard.
 
-[Coil](https://coil-kt.github.io/coil/compose/) :
-To load image asynchronously.
+---
 
-[Vico](https://patrykandpatrick.com/vico/) :
-To show graphs in statistics screen.
+## System Architecture
 
-## Architecture
+```mermaid
+graph TD
+    U[User]
+    U --> M[Mobile App - React Native Expo]
 
-This app follows MVVM architecture, Uni Directional Flow (UDF) pattern and Single architecture
-pattern.
-HLD of tracking architecture is shown in the below image:
-![tracking_architecture](https://github.com/sDevPrem/run-track/assets/130966261/932e9df7-cf34-4902-aa84-73a6431ca236)
+    M --> GPS[Device GPS]
+    M --> Sensors[Motion Sensors]
 
-## Installation
+    M --> Tracker[Activity Tracker]
+    Tracker --> TerritoryLogic[Territory Capture Logic]
+    TerritoryLogic --> Rewards[Points and Achievements]
 
-Simple clone this app and open in Android Studio.
+    M --> API[Backend API Server]
 
-### Google Map Integration
+    API --> Auth[Authentication Service]
+    API --> UserService[User Service]
+    API --> ActivityService[Activity Service]
+    API --> TerritoryService[Territory Service]
+    API --> LeaderboardService[Leaderboard Service]
 
-Do these steps if you want to show google maps. The tracking
-functionalities will work as usual even if you don't do
-these step.
+    UserService --> DB[(Database)]
+    ActivityService --> DB
+    TerritoryService --> DB
+    LeaderboardService --> DB
 
-1. Create and Get Google Maps API key by using this official
-   [guide](https://developers.google.com/maps/documentation/android-sdk/get-api-key)
-2. Open `local.properties` file.
-3. Enter your API key like this:
-
-```
-MAPS_API_KEY=your_maps_api_key
+    M --> MapSDK[Map SDK]
 ```
 
-## Project Status
+---
 
-These features are left to be implemented:
+## Key Features
 
-1. Profile menu implementation.
-2. Unit Tests
-3. Currently, we are storing (maps screenshot) bitmap directly into db in form of bytes
-   which is not good. Save the image to the storage and store only its uri or id.
-4. App Icon
-5. Suitable markers for the start, end, and current position.
-# Fit-quest
+### Home Dashboard
+
+Your personal fitness command center. See your weekly stats, activity goals, and current progress at a glance. Simple, clean, and motivating.
+
+![Home Dashboard](images/home_dashboard.jpeg)
+
+### Mobile Experience
+
+Built for on-the-go tracking. Whether you're walking to work or going for a run, FitQuest works seamlessly on your phone. Real-time updates as you move.
+
+![Mobile View](images/mobile_view.jpeg)
+
+### Territory Capture
+
+This is where the game happens. Your city is divided into hexagonal territories. Walk or run through an area to capture it. Complete the circuit, and it's yours. Other users can see who owns what, creating a competitive map that updates in real-time.
+
+![Territory Capture](images/teritories_capture.jpeg)
+
+### Reward System
+
+Every territory captured earns you points. Track your achievements, see your stats, and compete on the leaderboard. The system recognizes consistency with streak bonuses and milestone rewards.
+
+![Reward System](images/reward_system.jpeg)
+
+---
+
+## All Screens Overview
+
+Here's how everything comes together. From the home screen to activity tracking to the leaderboard, FitQuest offers a complete experience that keeps you engaged.
+
+![All Screens](images/all_screens_in_one_image.jpeg)
+
+---
+
+## Tech Stack
+
+**Frontend:**
+- React Native with Expo
+- React Navigation for smooth screen transitions
+- React Native Maps for territory visualization
+
+**Location Services:**
+- Expo Location for real-time tracking
+- GPS-based territory detection
+
+**Styling:**
+- React Native Linear Gradient for modern UI
+- Custom components with consistent design system
+
+---
+
+## Why This Project Matters
+
+Fitness apps are everywhere, but most people stop using them after a few weeks. FitQuest tackles the motivation problem by making movement feel like gameplay.
+
+**Real Impact:**
+- Gets people moving who normally wouldn't exercise
+- Turns solo activities into social competition
+- Makes exploring your neighborhood rewarding
+- Creates lasting habits through game mechanics
+
+When fitness feels like a game, people stick with it. That's the difference FitQuest makes.
+
+---
+## How to Run 
+
+**Quick Start:**
+
+1. Clone the repository
+2. Install dependencies: `npm install`
+3. Start the app: `npm start`
+4. Scan the QR code with Expo Go (mobile) or press `w` for web
+
+**Requirements:**
+- Node.js installed
+- Expo CLI (will be installed with dependencies)
+- Expo Go app on your phone (for mobile testing)
+
+**First Launch:**
+- Grant location permissions when prompted
+- Explore the map to see territories
+- Start an activity to begin capturing
+
+---
+
+## Future Scope
+
+**Short-term Improvements:**
+- Add friend system for direct challenges
+- Integrate wearable device support
+- Team-based territory battles
+- Custom territory shapes and sizes
+
+**Long-term Vision:**
+- Real rewards from local businesses
+- Community events and group challenges
+- Health data integration
+- Global leaderboards with regional rankings
+
+We built the foundation. The possibilities are endless.
+
+---
+
+## Running on Web
+
+Want to try FitQuest in your browser? Follow these simple steps:
+
+**Step 1: Install Dependencies**
+```bash
+npm install
+```
+
+**Step 2: Start Web Server**
+```bash
+npm run web
+```
+
+**Step 3: Open Browser**
+- Automatically opens at `http://localhost:8081`
+- Or manually open your browser and visit the URL
+
+**Step 4: Explore the App**
+- Navigate through different screens using the bottom tab bar
+- Maps are powered by OpenStreetMap (free, no API key needed)
+- All features work on web except actual GPS tracking
+
+That's it! 🎉 Your FitQuest web app is running.
+
+---
+
+## Credits
+
+Built during a hackathon by developers who believe fitness should be fun.
+
+Special thanks to the open-source community for the tools and libraries that made this possible.
+
+---
+
+**FitQuest: Own your neighborhood, one step at a time.**
