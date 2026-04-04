@@ -13,9 +13,20 @@ import com.google.android.gms.location.LocationServices
 import com.sdevprem.runtrack.background.tracking.service.DefaultBackgroundTrackingManager
 import com.sdevprem.runtrack.data.db.RunTrackDB
 import com.sdevprem.runtrack.data.db.RunTrackDB.Companion.RUN_TRACK_DB_NAME
+import com.sdevprem.runtrack.data.local.h3.CapturedCellDao
+import com.sdevprem.runtrack.data.local.territory.TerritoryDao
+import com.sdevprem.runtrack.data.local.fitquest.dao.AchievementUnlockDao
+import com.sdevprem.runtrack.data.local.fitquest.dao.ObjectiveProgressDao
+import com.sdevprem.runtrack.data.repository.h3.CapturedCellRepository
+import com.sdevprem.runtrack.data.repository.h3.DefaultCapturedCellRepository
+import com.sdevprem.runtrack.data.repository.territory.DefaultTerritoryRepository
+import com.sdevprem.runtrack.data.repository.territory.TerritoryRepository
+import com.sdevprem.runtrack.data.repository.fitquest.DefaultFitQuestRepository
+import com.sdevprem.runtrack.data.repository.fitquest.FitQuestRepository
 import com.sdevprem.runtrack.data.tracking.location.DefaultLocationTrackingManager
 import com.sdevprem.runtrack.data.tracking.location.LocationUtils
 import com.sdevprem.runtrack.data.tracking.timer.DefaultTimeTracker
+import com.sdevprem.runtrack.domain.model.fitquest.ObjectiveDefinition
 import com.sdevprem.runtrack.domain.tracking.background.BackgroundTrackingManager
 import com.sdevprem.runtrack.domain.tracking.location.LocationTrackingManager
 import com.sdevprem.runtrack.domain.tracking.timer.TimeTracker
@@ -56,11 +67,37 @@ abstract class AppModule {
             context,
             RunTrackDB::class.java,
             RUN_TRACK_DB_NAME
-        ).build()
+        )
+            .addMigrations(
+                RunTrackDB.MIGRATION_1_2,
+                RunTrackDB.MIGRATION_2_3,
+                RunTrackDB.MIGRATION_3_4
+            )
+            .build()
 
         @Singleton
         @Provides
         fun provideRunDao(db: RunTrackDB) = db.getRunDao()
+
+        @Singleton
+        @Provides
+        fun provideObjectiveProgressDao(db: RunTrackDB): ObjectiveProgressDao = db.objectiveProgressDao()
+
+        @Singleton
+        @Provides
+        fun provideAchievementUnlockDao(db: RunTrackDB): AchievementUnlockDao = db.achievementUnlockDao()
+
+        @Singleton
+        @Provides
+        fun provideCapturedCellDao(db: RunTrackDB): CapturedCellDao = db.capturedCellDao()
+
+        @Singleton
+        @Provides
+        fun provideTerritoryDao(db: RunTrackDB): TerritoryDao = db.territoryDao()
+
+        @Singleton
+        @Provides
+        fun provideObjectiveDefinitions(): List<ObjectiveDefinition> = emptyList()
 
         @Provides
         @Singleton
@@ -114,5 +151,23 @@ abstract class AppModule {
     abstract fun provideStepCounterSensor(
         sensor: DefaultStepCounterSensor
     ): StepCounterSensor
+
+    @Binds
+    @Singleton
+    abstract fun provideFitQuestRepository(
+        repository: DefaultFitQuestRepository
+    ): FitQuestRepository
+
+    @Binds
+    @Singleton
+    abstract fun provideCapturedCellRepository(
+        repository: DefaultCapturedCellRepository
+    ): CapturedCellRepository
+
+    @Binds
+    @Singleton
+    abstract fun provideTerritoryRepository(
+        repository: DefaultTerritoryRepository
+    ): TerritoryRepository
 
 }
