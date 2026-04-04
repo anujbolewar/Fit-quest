@@ -32,7 +32,6 @@ import androidx.navigation.compose.rememberNavController
 import com.sdevprem.runtrack.R
 import com.sdevprem.runtrack.common.extension.findActivity
 import com.sdevprem.runtrack.data.tracking.location.LocationUtils
-import com.sdevprem.runtrack.domain.model.ColoredPolygon
 import com.sdevprem.runtrack.ui.common.compose.animation.ComposeUtils
 import com.sdevprem.runtrack.ui.screen.currentrun.component.CurrentRunStatsCard
 import com.sdevprem.runtrack.ui.screen.currentrun.component.Map
@@ -67,6 +66,8 @@ fun CurrentRunScreen(
     val runState by viewModel.currentRunStateWithCalories.collectAsStateWithLifecycle()
     val runningDurationInMillis by viewModel.runningDurationInMillis.collectAsStateWithLifecycle()
     val h3Polygons by viewModel.h3Polygons.collectAsStateWithLifecycle()
+    val gridState by viewModel.gridState.collectAsStateWithLifecycle()
+    val territories by viewModel.territories.collectAsStateWithLifecycle()
     val isDemoMode by viewModel.isDemoMode.collectAsStateWithLifecycle()
 
     LaunchedEffect(key1 = Unit) {
@@ -78,7 +79,10 @@ fun CurrentRunScreen(
         Map(
             pathPoints = runState.currentRunState.pathPoints,
             h3Polygons = h3Polygons,
+            gridState = gridState,
+            territories = territories,
             isRunningFinished = isRunningFinished,
+            onCameraIdle = viewModel::onCameraIdle,
         ) {
             viewModel.finishRun(it)
             navController.navigateUp()
@@ -113,7 +117,11 @@ fun CurrentRunScreen(
                 onPlayPauseButtonClick = viewModel::playPauseTracking,
                 runState = runState,
                 durationInMillis = runningDurationInMillis,
-                onFinish = { isRunningFinished = true }
+                onFinish = {
+                    if (!isRunningFinished) {
+                        isRunningFinished = true
+                    }
+                }
             )
         }
 

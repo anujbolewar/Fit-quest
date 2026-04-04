@@ -5,6 +5,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.sdevprem.runtrack.background.tracking.service.notification.TrackingNotificationHelper
 import com.sdevprem.runtrack.domain.tracking.TrackingManager
+import com.sdevprem.runtrack.domain.usecase.fitquest.FitQuestEngine
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -25,6 +26,10 @@ class TrackingService : LifecycleService() {
 
     @Inject
     lateinit var notificationHelper: TrackingNotificationHelper
+
+    @Inject
+    lateinit var fitQuestEngine: FitQuestEngine
+
     private var job: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -48,6 +53,8 @@ class TrackingService : LifecycleService() {
                             isTracking = currentRunState.isTracking
                         )
                     }.launchIn(lifecycleScope)
+
+                fitQuestEngine.start(lifecycleScope)
             }
         }
 
@@ -60,5 +67,6 @@ class TrackingService : LifecycleService() {
 
         job?.cancel()
         job = null
+        fitQuestEngine.stop()
     }
 }

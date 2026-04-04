@@ -5,6 +5,7 @@ import com.sdevprem.runtrack.domain.model.ColoredPolygon
 import com.sdevprem.runtrack.domain.tracking.HexUnlockEngine
 import com.uber.h3core.H3Core
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -13,6 +14,11 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class H3RunStats(
+    val newHexesThisRun: Int,
+    val totalUniqueHexesThisWeek: Int
+)
 
 /**
  * Data/cache layer for H3 hex polygons.
@@ -42,9 +48,13 @@ class DefaultH3Repository @Inject constructor() : H3Repository {
     // ── Session State (reset on each new run) ────────────────────────────────
     @Volatile private var engine = HexUnlockEngine()
     @Volatile private var currentStepCount = 0
+    @Volatile private var currentRunSessionStartedAt = System.currentTimeMillis()
 
     /** Immutable polygon map — never mutated in-place; always replaced with a new copy. */
     private var polygonSnapshot: Map<Long, ColoredPolygon> = emptyMap()
+
+    /** Stores first unlock time for each unique hex across app lifetime. */
+    private val firstUnlockedAtByHexId = mutableMapOf<Long, Long>()
 
     /** Cache for hex boundary vertices to avoid re-computation. Persists across sessions. */
     private val boundaryCache = LinkedHashMap<Long, List<LatLng>>(MAX_HEX_COUNT, 0.75f, true)
@@ -53,14 +63,19 @@ class DefaultH3Repository @Inject constructor() : H3Repository {
     private val _h3GridState = MutableStateFlow<List<ColoredPolygon>>(emptyList())
     override val h3GridState = _h3GridState.asStateFlow()
 
+    private val _runStats = MutableStateFlow(H3RunStats(newHexesThisRun = 0, totalUniqueHexesThisWeek = 0))
+    val runStats: Flow<H3RunStats> = _runStats.asStateFlow()
+
     // ── Public API ───────────────────────────────────────────────────────────
 
     override fun resetSession() {
         // Safe to call from any thread — replacements are atomic references
         engine = HexUnlockEngine()
         currentStepCount = 0
+        currentRunSessionStartedAt = System.currentTimeMillis()
         polygonSnapshot = emptyMap()
         _h3GridState.value = emptyList()
+        updateRunStats()
         Timber.d("H3Repository: session reset")
     }
 
@@ -103,6 +118,10 @@ class DefaultH3Repository @Inject constructor() : H3Repository {
             core.cellToBoundary(h3Index).map { LatLng(it.lat, it.lng) }
         }
 
+        if (!firstUnlockedAtByHexId.containsKey(h3Index)) {
+            firstUnlockedAtByHexId[h3Index] = System.currentTimeMillis()
+        }
+
         val newPolygon = ColoredPolygon(id = h3Index, points = boundary, color = newColor)
         // Always create a new map copy — never mutate in-place
         polygonSnapshot = polygonSnapshot + (h3Index to newPolygon)
@@ -128,6 +147,10 @@ class DefaultH3Repository @Inject constructor() : H3Repository {
             createMockHexagon(LatLng(gridLat, gridLng))
         }
 
+        if (!firstUnlockedAtByHexId.containsKey(mockId)) {
+            firstUnlockedAtByHexId[mockId] = System.currentTimeMillis()
+        }
+
         val newPolygon = ColoredPolygon(id = mockId, points = boundary, color = newColor)
         polygonSnapshot = polygonSnapshot + (mockId to newPolygon)
         emitState()
@@ -148,6 +171,20 @@ class DefaultH3Repository @Inject constructor() : H3Repository {
     private fun emitState() {
         // Emit an immutable ArrayList snapshot — safe for UI to iterate without synchronization
         _h3GridState.value = ArrayList(polygonSnapshot.values)
+        updateRunStats()
+    }
+
+    private fun updateRunStats() {
+        val now = System.currentTimeMillis()
+        val weekStart = now - SEVEN_DAYS_IN_MILLIS
+
+        val newHexesThisRun = firstUnlockedAtByHexId.values.count { it >= currentRunSessionStartedAt }
+        val totalUniqueHexesThisWeek = firstUnlockedAtByHexId.values.count { it >= weekStart }
+
+        _runStats.value = H3RunStats(
+            newHexesThisRun = newHexesThisRun,
+            totalUniqueHexesThisWeek = totalUniqueHexesThisWeek
+        )
     }
 
     private fun colorForVisitCount(count: Int): Long = when {
@@ -170,5 +207,6 @@ class DefaultH3Repository @Inject constructor() : H3Repository {
         private const val MOCK_HEX_RADIUS = 0.00015
         private const val MOCK_GRID_STEP = 0.0002
         private const val MAX_HEX_COUNT = 3000
+        private const val SEVEN_DAYS_IN_MILLIS = 7L * 24L * 60L * 60L * 1000L
     }
 }

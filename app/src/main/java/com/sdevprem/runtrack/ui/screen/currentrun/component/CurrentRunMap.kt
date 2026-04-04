@@ -5,16 +5,19 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -25,6 +28,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.sdevprem.runtrack.R
+import com.sdevprem.runtrack.BuildConfig
+import com.sdevprem.runtrack.data.h3.H3GridState
+import com.sdevprem.runtrack.domain.territory.HexTerritory
+import com.sdevprem.runtrack.domain.territory.TerritoryColorResolver
+import com.sdevprem.runtrack.domain.territory.TerritoryState
 import com.sdevprem.runtrack.domain.tracking.model.PathPoint
 import com.sdevprem.runtrack.domain.tracking.model.lastLocationPoint
 import com.sdevprem.runtrack.ui.common.utils.MapUtils
@@ -42,16 +50,19 @@ import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.sdevprem.runtrack.domain.model.ColoredPolygon
 import com.google.maps.android.compose.MapEffect
-import com.google.maps.android.compose.MapEffect
 import com.sdevprem.runtrack.domain.tracking.model.firstLocationPoint
 import com.google.maps.android.compose.Polygon
+import kotlinx.coroutines.launch
 
 @Composable
 fun Map(
     modifier: Modifier = Modifier,
     pathPoints: List<PathPoint>,
     h3Polygons: List<ColoredPolygon>,
+    gridState: H3GridState,
+    territories: Map<String, HexTerritory>,
     isRunningFinished: Boolean,
+    onCameraIdle: (com.google.android.gms.maps.model.LatLngBounds, Float) -> Unit,
     onSnapshot: (Bitmap) -> Unit,
 ) {
     var mapSize by remember { mutableStateOf(Size(0f, 0f)) }
@@ -69,11 +80,27 @@ fun Map(
         Map(
             pathPoints = pathPoints,
             h3Polygons = h3Polygons,
+            gridState = gridState,
+            territories = territories,
             isRunningFinished = isRunningFinished,
             mapSize = mapSize,
+            mapLoaded = isMapLoaded,
+            onCameraIdle = onCameraIdle,
             onMapLoaded = { isMapLoaded = true },
             onSnapshot = onSnapshot
         )
+
+        if (BuildConfig.DEBUG) {
+            Text(
+                text = "Res: ${gridState.currentDisplayResolution}  Cells: ${gridState.visibleCellIds.size}  Owned: ${territories.count { it.value.isOwned }}",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .padding(12.dp)
+                    .background(Color(0x99000000), shape = MaterialTheme.shapes.small)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
     }
 }
 
@@ -81,28 +108,56 @@ fun Map(
 private fun Map(
     pathPoints: List<PathPoint>,
     h3Polygons: List<ColoredPolygon>,
+    gridState: H3GridState,
+    territories: Map<String, HexTerritory>,
     isRunningFinished: Boolean,
     mapSize: Size,
+    mapLoaded: Boolean,
+    onCameraIdle: (com.google.android.gms.maps.model.LatLngBounds, Float) -> Unit,
     onMapLoaded: () -> Unit,
     onSnapshot: (Bitmap) -> Unit,
 ) {
     val context = LocalContext.current
     val cameraPositionState = rememberCameraPositionState()
+    var hasCameraInitialized by remember { mutableStateOf(false) }
     
     val lastLocationPoint = pathPoints.lastLocationPoint()
     
     // Animate camera to latest location
     LaunchedEffect(lastLocationPoint) {
         lastLocationPoint?.let {
+            val targetZoom = if (hasCameraInitialized) {
+                cameraPositionState.position.zoom
+            } else {
+                17f
+            }
             cameraPositionState.animate(
                 CameraUpdateFactory.newCameraPosition(
                     CameraPosition.fromLatLngZoom(
                         LatLng(it.locationInfo.latitude, it.locationInfo.longitude),
-                        17f
+                        targetZoom
                     )
                 )
             )
+            hasCameraInitialized = true
         }
+    }
+
+    LaunchedEffect(mapLoaded, cameraPositionState) {
+        if (!mapLoaded) return@LaunchedEffect
+
+        val initialBounds = cameraPositionState.projection?.visibleRegion?.latLngBounds
+        if (initialBounds != null) {
+            onCameraIdle(initialBounds, cameraPositionState.position.zoom)
+        }
+
+        snapshotFlow { cameraPositionState.isMoving }
+            .collect { moving ->
+                if (!moving) {
+                    val bounds = cameraPositionState.projection?.visibleRegion?.latLngBounds ?: return@collect
+                    onCameraIdle(bounds, cameraPositionState.position.zoom)
+                }
+            }
     }
 
     // Google Map Composable
@@ -117,6 +172,24 @@ private fun Map(
         ),
         onMapLoaded = onMapLoaded
     ) {
+        gridState.visibleCellIds.forEach { cellId ->
+            val boundary = gridState.cellBoundaryCache[cellId] ?: return@forEach
+            val territory = territories[cellId]
+            androidx.compose.runtime.key(cellId) {
+                Polygon(
+                    points = boundary,
+                    fillColor = TerritoryColorResolver.resolveColor(territory),
+                    strokeColor = TerritoryColorResolver.resolveStrokeColor(territory),
+                    strokeWidth = if (territory?.isOwned == true) 2f else 1f,
+                    zIndex = when (territory?.state) {
+                        TerritoryState.OWNED -> 2f
+                        TerritoryState.CAPTURING -> 1f
+                        else -> 0f
+                    }
+                )
+            }
+        }
+
         // Draw H3 Polygons
         h3Polygons.forEach { polygon ->
             androidx.compose.runtime.key(polygon.id) {
@@ -124,7 +197,8 @@ private fun Map(
                     points = polygon.points,
                     fillColor = Color(polygon.color),
                     strokeColor = Color(polygon.color).copy(alpha = 0.8f),
-                    strokeWidth = 2f
+                    strokeWidth = 2f,
+                    zIndex = 1f
                 )
             }
         }
@@ -212,17 +286,19 @@ private fun Map(
             }
 
         // Capture map instance for snapshot
-        // com.google.maps.android.compose.MapEffect(isRunningFinished) { map ->
-        //     if (isRunningFinished) {
-        //         MapUtils.takeSnapshot(
-        //             map,
-        //             pathPoints,
-        //             onSnapshot,
-        //             mapSize.width / 2f,
-        //             true
-        //         )
-        //     }
-        // }
+        MapEffect(isRunningFinished) { map ->
+            if (isRunningFinished) {
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                    MapUtils.takeSnapshot(
+                        map,
+                        pathPoints,
+                        onSnapshot,
+                        mapSize.width / 2f,
+                        mapLoaded
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -6,8 +6,12 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import timber.log.Timber
 import javax.inject.Inject
@@ -30,6 +34,11 @@ class DefaultStepCounterSensor @Inject constructor(
 
     private val _stepCount = MutableStateFlow(0)
     override val stepCount = _stepCount.asStateFlow()
+
+    val stepMilestones: Flow<Int> = _stepCount
+        .map(::milestoneBucketFor)
+        .distinctUntilChanged()
+        .mapNotNull { it }
 
     private var isRegistered = false
 
@@ -56,7 +65,7 @@ class DefaultStepCounterSensor @Inject constructor(
         val registered = sensorManager.registerListener(
             listener,
             stepDetector,
-            SensorManager.SENSOR_DELAY_FASTEST
+            SensorManager.SENSOR_DELAY_GAME
         )
         isRegistered = registered
         Timber.d("StepCounterSensor started, registered=$registered")
@@ -67,5 +76,13 @@ class DefaultStepCounterSensor @Inject constructor(
         sensorManager.unregisterListener(listener)
         isRegistered = false
         Timber.d("StepCounterSensor stopped at ${_stepCount.value} steps")
+    }
+
+    private fun milestoneBucketFor(steps: Int): Int? {
+        return MILESTONES.lastOrNull { steps >= it }
+    }
+
+    companion object {
+        private val MILESTONES = listOf(500, 1000, 2000, 5000, 10000)
     }
 }
