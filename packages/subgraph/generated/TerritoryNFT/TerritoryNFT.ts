@@ -264,6 +264,48 @@ export class TerritoryNFT__getTokenDataResultValue0Struct extends ethereum.Tuple
   }
 }
 
+export class TerritoryNFT__hasRoleAndTokenDataResult {
+  value0: boolean;
+  value1: i32;
+  value2: string;
+  value3: boolean;
+
+  constructor(value0: boolean, value1: i32, value2: string, value3: boolean) {
+    this.value0 = value0;
+    this.value1 = value1;
+    this.value2 = value2;
+    this.value3 = value3;
+  }
+
+  toMap(): TypedMap<string, ethereum.Value> {
+    let map = new TypedMap<string, ethereum.Value>();
+    map.set("value0", ethereum.Value.fromBoolean(this.value0));
+    map.set(
+      "value1",
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(this.value1)),
+    );
+    map.set("value2", ethereum.Value.fromString(this.value2));
+    map.set("value3", ethereum.Value.fromBoolean(this.value3));
+    return map;
+  }
+
+  getRoleGranted(): boolean {
+    return this.value0;
+  }
+
+  getRarity(): i32 {
+    return this.value1;
+  }
+
+  getIpfsCid(): string {
+    return this.value2;
+  }
+
+  getFirstListed(): boolean {
+    return this.value3;
+  }
+}
+
 export class TerritoryNFT__royaltyInfoResult {
   value0: Address;
   value1: BigInt;
@@ -280,11 +322,11 @@ export class TerritoryNFT__royaltyInfoResult {
     return map;
   }
 
-  getValue0(): Address {
+  getReceiver(): Address {
     return this.value0;
   }
 
-  getValue1(): BigInt {
+  getAmount(): BigInt {
     return this.value1;
   }
 }
@@ -493,6 +535,57 @@ export class TerritoryNFT extends ethereum.SmartContract {
     }
     let value = result.value;
     return ethereum.CallResult.fromValue(value[0].toBoolean());
+  }
+
+  hasRoleAndTokenData(
+    role: Bytes,
+    account: Address,
+    tokenId: BigInt,
+  ): TerritoryNFT__hasRoleAndTokenDataResult {
+    let result = super.call(
+      "hasRoleAndTokenData",
+      "hasRoleAndTokenData(bytes32,address,uint256):(bool,uint8,string,bool)",
+      [
+        ethereum.Value.fromFixedBytes(role),
+        ethereum.Value.fromAddress(account),
+        ethereum.Value.fromUnsignedBigInt(tokenId),
+      ],
+    );
+
+    return new TerritoryNFT__hasRoleAndTokenDataResult(
+      result[0].toBoolean(),
+      result[1].toI32(),
+      result[2].toString(),
+      result[3].toBoolean(),
+    );
+  }
+
+  try_hasRoleAndTokenData(
+    role: Bytes,
+    account: Address,
+    tokenId: BigInt,
+  ): ethereum.CallResult<TerritoryNFT__hasRoleAndTokenDataResult> {
+    let result = super.tryCall(
+      "hasRoleAndTokenData",
+      "hasRoleAndTokenData(bytes32,address,uint256):(bool,uint8,string,bool)",
+      [
+        ethereum.Value.fromFixedBytes(role),
+        ethereum.Value.fromAddress(account),
+        ethereum.Value.fromUnsignedBigInt(tokenId),
+      ],
+    );
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(
+      new TerritoryNFT__hasRoleAndTokenDataResult(
+        value[0].toBoolean(),
+        value[1].toI32(),
+        value[2].toString(),
+        value[3].toBoolean(),
+      ),
+    );
   }
 
   isApprovedForAll(owner: Address, operator: Address): boolean {
