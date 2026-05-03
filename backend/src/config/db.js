@@ -2,7 +2,9 @@ import mongoose from 'mongoose';
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/fitquest', {
+    const conn = await mongoose.set('strictQuery',true);
+mongoose.set('sanitizeFilter',true);
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/fitquest', {
       serverSelectionTimeoutMS: 10000,
     });
     console.log(`MongoDB Connected: ${conn.connection.host}`);
