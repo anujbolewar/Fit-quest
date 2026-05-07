@@ -11,7 +11,8 @@ const generateToken = (id) => {
 
 router.post('/register', async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { username:raw, email, password } = req.body;
+    const username = raw.trim().replace(/[<>]/g,'');
     if (typeof email !== 'string' || typeof password !== 'string' || typeof username !== 'string') {
       return res.status(400).json({ message: 'Invalid input types' });
     }
