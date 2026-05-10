@@ -6,11 +6,11 @@ dotenv.config();
 export const protect = async (req, res, next) => {
   let token;
 
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+  if (req.headers.authorization || req.headers.Authorization && req.headers.authorization.startsWith('Bearer')) {
     try {
       token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET, {
-        algorithms: ['HS256']
+        algorithms: ['HS256'], maxAge: '15m', issuer: 'fitquest-backend'
       });
       req.user = await User.findById(decoded.id).select('-passwordHash');
       next();
