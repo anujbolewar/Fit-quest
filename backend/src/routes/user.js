@@ -41,7 +41,7 @@ router.post('/login', async (req, res) => {
     if (typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ message: 'Invalid input' });
     }
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+passwordHash').lean().maxTimeMS(3000);
     if (user && (await user.matchPassword(password))) {
       res.json({
         _id: user.id, username: user.username, email: user.email, token: generateToken(user.id)

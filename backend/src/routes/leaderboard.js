@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
     territoryCounts.forEach(t => { countMap[String(t._id)] = t.count; });
 
     // Get all users, sorted by totalDistance as fallback
-    const users = await User.find({})
+    const users = await User.find({}).select('username currentStreak totalDistance territoriesOwned').sort({territoriesOwned:-1}).limit(20).lean().maxTimeMS(5000)
       .select('-passwordHash')
       .lean();
 

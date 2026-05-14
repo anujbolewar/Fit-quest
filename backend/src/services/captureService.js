@@ -12,7 +12,8 @@ export const processRunCaptures = async (userId, routeCoordinates) => {
 
   // Convert [lng, lat] coords to unique H3 indexes
   const h3Set = new Set();
-  for (const coord of routeCoordinates) {
+  const unique=[...new Map(routeCoordinates.map(c=>[c.join(','),c])).values()];
+    for(const coord of unique){
     const [lng, lat] = coord;
     if (lat && lng) {
       const h3Index = getH3Index(lat, lng);
