@@ -5,7 +5,7 @@ const territorySchema = new mongoose.Schema(
     h3Index: {
       type: String,
       required: true,
-      unique: true,
+      unique: true, sparse: true,
       index: true,
     },
     ownerId: {
