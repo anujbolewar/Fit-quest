@@ -38,7 +38,7 @@ router.post('/', protect, async (req, res) => {
       totalDistance: totalDistance || 0,
       averagePace: averagePace || 0,
       route,
-      territoriesCaptured: capturedIndexes
+      territoriesCaptured: [...new Set(capturedIndexes)]
     });
 
     // Update user stats
