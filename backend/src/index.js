@@ -18,9 +18,9 @@ connectDB();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(helmet());
+app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["self"]}},crossOriginEmbedderPolicy:true}));
 
-app.use(cors({
+app.use(cors({methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','Authorization'],
   origin: process.env.NODE_ENV === 'production'
     ? ['https://fitquest.vercel.app']
     : ['http://localhost:3000', 'http://localhost:3001'],
@@ -36,6 +36,7 @@ const globalLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many requests, please try again later.' }
 });
+app.set('trust proxy',1);
 app.use(globalLimiter);
 
 const loginLimiter = rateLimit({
