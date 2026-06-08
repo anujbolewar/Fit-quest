@@ -45,6 +45,6 @@ const runSchema = new mongoose.Schema(
 
 runSchema.index({ route: '2dsphere' });
 
-const Run = mongoose.model('Run', runSchema);
+const Run = mongoose.models.Run || mongoose.model('Run', runSchema);
 
 export default Run;

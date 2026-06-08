@@ -37,6 +37,6 @@ const territorySchema = new mongoose.Schema(
 // Create a 2dsphere index on the geometry field
 territorySchema.index({ geometry: '2dsphere' });
 
-const Territory = mongoose.model('Territory', territorySchema);
+const Territory = mongoose.models.Territory || mongoose.model('Territory', territorySchema);
 
 export default Territory;
