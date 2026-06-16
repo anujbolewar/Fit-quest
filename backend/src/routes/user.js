@@ -59,4 +59,5 @@ router.get('/profile', protect, async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
 
+export{router as userRoutes};
 export default router;

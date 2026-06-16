@@ -47,4 +47,5 @@ router.post('/capture', protect, async (req, res) => {
   }
 });
 
+export{router as territoryRoutes};
 export default router;

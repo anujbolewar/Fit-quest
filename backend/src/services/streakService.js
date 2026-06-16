@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 
 export const updateStreak = async (userId) => {
+  if(!userId)return{error:'userId required'};
   const user = await User.findById(userId);
   if (!user) return;
 
