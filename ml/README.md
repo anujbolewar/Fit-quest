@@ -1,30 +1,15 @@
 # FitQuest AI Coach
 
-Passive, context-aware voice coaching via RAG + LLM.
+ML-powered coaching service for FitQuest fitness ecosystem.
 
-This service pre-generates messages before triggers fire so delivery stays near-zero latency.
+## Features
+- RAG pipeline for context-aware coaching messages
+- Trigger engine for real-time coaching events
+- WebSocket manager for push delivery
+- Supabase + pgvector for knowledge retrieval
 
-## Main Responsibilities
-
-- Evaluate event-based triggers.
-- Generate contextual coaching messages.
-- Store and retrieve user activity state.
-- Deliver messages over WebSocket.
-
-## Entry Points
-
-- `main.py`: application startup and router wiring.
-- `routers/`: onboarding, events, feedback, and websocket endpoints.
-- `services/`: message generation, RAG, and delivery helpers.
-- `triggers/`: trigger rules and evaluation engine.
-- `database/`: Supabase RPC and schema support.
-
-## Local Run
-
-```bash
-pip install -r requirements.txt
-python vector_seed.py
-uvicorn main:app --reload --port 8001
-```
-
-Health check: `GET /ai/health`
+## Tech Stack
+- Python 3.11 + FastAPI
+- Sentence Transformers
+- Supabase (PostgreSQL + pgvector)
+- Redis
