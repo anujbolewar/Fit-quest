@@ -11,7 +11,8 @@ import Challenge from '../models/Challenge.js';
 
 dotenv.config();
 
-const MONGO_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/fitquest';
+const MONGO_URI = process.env.MONGODB_URI;
+if(!MONGO_URI){console.error('MONGODB_URI required');process.exit(1)}
 const H3_RES = 9;
 
 // Nagpur center: 21.1458°N, 79.0882°E
