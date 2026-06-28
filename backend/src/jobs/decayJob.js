@@ -33,7 +33,7 @@ const runDecay = async () => {
       }
     }
 
-    console.log(`Territory decay completed: ${decayed} decayed, ${neutralized} neutralized.`);
+    console.log(`[${new Date().toISOString()}] Decay: ${decayed} decayed, ${neutralized} neutralized.`);
   } catch (error) {
     console.error('Decay job failed:', error);
   }
