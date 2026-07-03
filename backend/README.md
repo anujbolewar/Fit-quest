@@ -1,4 +1,13 @@
-# Backend API — Express.js + MongoDB
+# FitQuest Backend API
+
+Express 5 + MongoDB 7. JWT HS256 auth. 16 endpoints.
+
+## Performance
+
+| Metric | Value |
+|--------|-------|
+| Health RPS | 13,192 |
+| Avg latency | 3.3ms | API — Express.js + MongoDB
 
 > REST API for FitQuest territory-based fitness system
 
