@@ -1,4 +1,6 @@
-# FitQuest
+# FitQuest v1.0.0
+
+Territory-based gamified fitness — blockchain & ML.
 
 **Turn your daily walks into an adventure. Capture territories, compete with friends, and stay fit.**
 
