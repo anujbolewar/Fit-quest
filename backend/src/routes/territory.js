@@ -4,7 +4,7 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
-router.get('/', async (req, res) => {
+router.get('/', optionalAuth, async (req, res) => {
   try {
     const territories = await Territory.find({}).select('h3Index ownerId health geometry').lean().maxTimeMS(5000).read('secondaryPreferred').populate('ownerId', 'username');
     // Convert to GeoJSON FeatureCollection for Mapbox
