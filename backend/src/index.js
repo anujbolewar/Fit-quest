@@ -53,7 +53,7 @@ app.use('/api/challenges', challengeRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'FitQuest Backend API is running' });
+  res.json({ status: 'ok', version: '1.0.0', db: mongoose.connection.readyState===1?'connected':'disconnected', uptime: process.uptime(), message: 'FitQuest Backend API is running' });
 });
 
 app.use((err, req, res, next) => {
