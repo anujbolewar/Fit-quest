@@ -1,11 +1,6 @@
 # FitQuest
 
-> **Territory-Based Gamified Fitness System — Integrating Blockchain and Machine Learning for Sustained Physical Activity**
-
-*Department of Computer Science and Engineering, Yeshwantrao Chavan College of Engineering, Nagpur*
-
-**Team:** Khushi Vegad, Atul Thakre, Anuj Bolewar, Divesh Kshirsagar, Om Ingle  
-**Guide:** Prof. Anuradha Hiwase
+> **Territory-Based Gamified Fitness — Blockchain & ML**
 
 ---
 
@@ -21,7 +16,6 @@ FitQuest transforms physical activity into a territorial conquest game. Walk, ru
 | **Backend API** | Express.js + MongoDB | [`backend/`](./backend/) |
 | **Web3 Marketplace** | Solidity + Next.js + Base L2 | [`marketplace/`](./marketplace/) |
 | **AI Coach** | Python FastAPI + RAG | [`ml/`](./ml/) |
-| **Research Paper** | LaTeX (42 pages, 45 refs) | [`paper/`](./paper/) |
 
 ### Key Features
 
@@ -106,22 +100,6 @@ FITQUEST/
 │   ├── triggers/                 # Trigger engine
 │   └── database/                 # Supabase schema + client
 │
-├── paper/                        # Research Paper (42 pages)
-│   ├── main.tex
-│   ├── main.pdf
-│   ├── references.bib            # 45 verified citations
-│   ├── sections/                 # 14 section files
-│   ├── tikz/                     # 6 architecture diagrams
-│   ├── pgfplots/                 # 4 data charts
-│   └── screenshots/              # 12 PNG screenshots
-│
-├── doc/                          # Documentation
-│   ├── STATUS.md                 # Project status
-│   ├── competitive-analysis.md
-│   ├── open-source-survey.md
-│   ├── implementation-plan.md
-│   └── backend/                  # 7 backend research documents
-│
 └── results/                      # Benchmark results
     ├── npm-audit.json
     └── charts/
@@ -142,7 +120,6 @@ FITQUEST/
 | AI/ML | Python FastAPI + XGBoost + RAG | 3.11 |
 | Geospatial | Uber H3 (Resolution 9) | 4.4 |
 | Testing | autocannon + k6 + OWASP ZAP | — |
-| Paper | LaTeX (TikZ + PGFPlots) | — |
 
 ## Backend API Performance (50 conn, 30s)
 
@@ -163,9 +140,3 @@ FITQUEST/
 | NoSQL injection | Blocked (typeof checks) |
 | Rate limiting | 200 req/15min (global), 10 req/15min (login) |
 | Security headers | 8 (HSTS, CSP, X-Frame, etc.) |
-
----
-
-## License
-
-This project is part of an academic minor project at Yeshwantrao Chavan College of Engineering, Nagpur.
