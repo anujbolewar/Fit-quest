@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: fitquest-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: fitquest-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/fitquest
+      - JWT_SECRET=${JWT_SECRET:-fitquest-dev-secret-key-2024}
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+
+# Optional services (uncomment to enable):
+
+#  ai_coach:
+#    build: ./ml
+#    container_name: fitquest-ml
+#    ports:
+#      - "8000:8000"
+#    environment:
+#      - SUPABASE_URL=${SUPABASE_URL}
+#      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+#      - GROQ_API_KEY=${GROQ_API_KEY}
+#    restart: unless-stopped
+
+#  marketplace_web:
+#    build: ./marketplace/apps/web
+#    container_name: fitquest-marketplace
+#    ports:
+#      - "3000:3000"
+#    environment:
+#      - NEXT_PUBLIC_API_URL=http://backend:5000/api
+#    depends_on:
+#      - backend
+#    restart: unless-stopped

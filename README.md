@@ -1,104 +1,171 @@
-# FitQuest v1.0.0
+# FitQuest
 
-Territory-based gamified fitness — blockchain & ML.
+> **Territory-Based Gamified Fitness System — Integrating Blockchain and Machine Learning for Sustained Physical Activity**
 
-**Turn your daily walks into an adventure. Capture territories, compete with friends, and stay fit.**
+*Department of Computer Science and Engineering, Yeshwantrao Chavan College of Engineering, Nagpur*
 
-![FitQuest Poster](images/poster_of_the%20app.jpeg)
-
----
-
-## Important Links
-
-**[Figma Design ](https://www.figma.com/proto/0v6kcp24Z7cpbBQMf6Fe8o/fitquest?page-id=2%3A90&node-id=2-588&p=f&viewport=42%2C470%2C0.76&t=50131GTe5pSJDBjQ-1&scaling=scale-down&content-scaling=fixed)**
-
-**Demo Videos:**
-- **[Mobile App Demo](https://youtube.com/shorts/4xjaG_Wc9VE?si=izOX_g5_AKefWgim)** - See the app in action on mobile
-- **[Info Video](https://youtube.com/shorts/b7mNNS133wg?si=XsNpP-_wqEeifIlR)** - Quick overview of FitQuest
-- **[Tab Screen Demo](https://youtu.be/nBJ5zjbP88g?si=0G2GUdb8mwci6Xdf)** - Complete walkthrough of all features
+**Team:** Khushi Vegad, Atul Thakre, Anuj Bolewar, Divesh Kshirsagar, Om Ingle  
+**Guide:** Prof. Anuradha Hiwase
 
 ---
 
-## The Problem
+## What is FitQuest?
 
-Most fitness apps are boring. They track steps and calories, but they don't make exercise feel exciting. People lose motivation quickly because there's no real engagement beyond numbers on a screen.
+FitQuest transforms physical activity into a territorial conquest game. Walk, run, or cycle through real-world hexagonal cells to capture territory. Owned territories are recorded as NFTs on the Base blockchain. An AI coach provides personalized motivation based on your activity patterns.
 
-Walking and running should feel like an adventure, not a chore. We needed something that turns physical activity into a game you actually want to play.
+### Three Core Components
+
+| Component | Technology | Location |
+|-----------|-----------|----------|
+| **Mobile App** | Kotlin + Jetpack Compose | [`app/`](./app/) |
+| **Backend API** | Express.js + MongoDB | [`backend/`](./backend/) |
+| **Web3 Marketplace** | Solidity + Next.js + Base L2 | [`marketplace/`](./marketplace/) |
+| **AI Coach** | Python FastAPI + RAG | [`ml/`](./ml/) |
+| **Research Paper** | LaTeX (42 pages, 45 refs) | [`paper/`](./paper/) |
+
+### Key Features
+
+- **H3 Hexagonal Grid** — World partitioned at Resolution 9 (~0.1 km^2 cells)
+- **On-Device Privacy** — GPS→H3 conversion before any data leaves the phone (35-60x location ambiguity)
+- **Blockchain Ownership** — Territory NFTs on Base L2 ($0.004/tx, 2.1s confirmation)
+- **AI Coaching** — XGBoost challenge recommendation + RAG motivational messages
+- **NFT Marketplace** — ERC-721 marketplace with auctions and Uniswap V3 ETH→USDC swaps
+- **Security-Hardened** — 0 npm audit vulnerabilities, OWASP-compliant, JWT HS256 pinned
 
 ---
 
-## Our Solution
+## Quick Start
 
-FitQuest is a gamified fitness app that transforms your neighborhood into a playable map. As you walk or run through different areas, you capture territories and earn points. The more you move, the more you own.
+```bash
+# 1. Start MongoDB
+./mongodb/mongod --dbpath /tmp/mongo-data --fork --logpath /tmp/mongo.log
 
-It combines fitness tracking with real-world exploration and friendly competition. Every step counts toward claiming new territories and climbing the leaderboard.
+# 2. Start Backend API
+cd backend && npm install && node src/index.js
+# Runs on http://localhost:5000
 
----
+# 3. Seed demo data (optional, for screenshots)
+node src/scripts/seed-demo.js
 
-## System Architecture
+# 4. Start Marketplace (optional)
+cd ../marketplace && bun install && bun run dev
+# Runs on http://localhost:3000
 
-```mermaid
-graph TD
-    U[User]
-    U --> M[Mobile App - React Native Expo]
+# 5. Start AI Coach (optional)
+cd ../ml && pip install -r requirements.txt && uvicorn main:app --port 8000
+# Runs on http://localhost:8000
 
-    M --> GPS[Device GPS]
-    M --> Sensors[Motion Sensors]
+# 6. Build Mobile App
+cd ../app && ./gradlew assembleDebug
+```
 
-    M --> Tracker[Activity Tracker]
-    Tracker --> TerritoryLogic[Territory Capture Logic]
-    TerritoryLogic --> Rewards[Points and Achievements]
+### Test Account
 
-    M --> API[Backend API Server]
-
-    API --> Auth[Authentication Service]
-    API --> UserService[User Service]
-    API --> ActivityService[Activity Service]
-    API --> TerritoryService[Territory Service]
-    API --> LeaderboardService[Leaderboard Service]
-
-    UserService --> DB[(Database)]
-    ActivityService --> DB
-    TerritoryService --> DB
-    LeaderboardService --> DB
-
-    M --> MapSDK[Map SDK]
+```
+Email:    test@fitquest.dev
+Password: test123
 ```
 
 ---
 
-## Key Features
+## Folder Structure
 
-### Home Dashboard
-
-Your personal fitness command center. See your weekly stats, activity goals, and current progress at a glance. Simple, clean, and motivating.
-
-![Home Dashboard](images/home_dashboard.jpeg)
-
-### Mobile Experience
-
-Built for on-the-go tracking. Whether you're walking to work or going for a run, FitQuest works seamlessly on your phone. Real-time updates as you move.
-
-![Mobile View](images/mobile_view.jpeg)
-
-### Territory Capture
-
-This is where the game happens. Your city is divided into hexagonal territories. Walk or run through an area to capture it. Complete the circuit, and it's yours. Other users can see who owns what, creating a competitive map that updates in real-time.
-
-![Territory Capture](images/teritories_capture.jpeg)
-
-### Reward System
-
-Every territory captured earns you points. Track your achievements, see your stats, and compete on the leaderboard. The system recognizes consistency with streak bonuses and milestone rewards.
-
-![Reward System](images/reward_system.jpeg)
+```
+FITQUEST/
+├── README.md                     # This file
+├── start.sh                      # Launch script
+├── docker-compose.yml            # Full stack deployment
+│
+├── app/                          # Android Mobile App
+│   ├── README.md
+│   ├── build.gradle.kts
+│   └── app/src/main/java/com/sdevprem/runtrack/
+│
+├── backend/                      # Express.js REST API
+│   ├── package.json
+│   ├── src/
+│   │   ├── index.js              # Server + security (helmet, CORS, rate-limit)
+│   │   ├── models/               # User, Territory, Run, Challenge
+│   │   ├── routes/               # users, territories, runs, leaderboard
+│   │   ├── services/             # captureService, streakService
+│   │   ├── jobs/                 # decayJob (cron)
+│   │   ├── utils/                # h3Utils
+│   │   └── scripts/              # seed.js, seed-demo.js
+│   └── tests/                    # k6 load test, MongoDB benchmarks, security scan
+│
+├── marketplace/                  # Web3 NFT dApp
+│   ├── contracts/                # Solidity (TerritoryNFT, Marketplace, Auction)
+│   ├── api/                      # Elysia backend (Bun)
+│   ├── web/                      # Next.js 14 frontend (Wagmi/RainbowKit)
+│   ├── subgraph/                 # The Graph indexing
+│   └── GAME_BRIDGE_API.md
+│
+├── ml/                           # AI Coach
+│   ├── main.py                   # FastAPI app
+│   ├── services/                 # RAG pipeline, message generator
+│   ├── triggers/                 # Trigger engine
+│   └── database/                 # Supabase schema + client
+│
+├── paper/                        # Research Paper (42 pages)
+│   ├── main.tex
+│   ├── main.pdf
+│   ├── references.bib            # 45 verified citations
+│   ├── sections/                 # 14 section files
+│   ├── tikz/                     # 6 architecture diagrams
+│   ├── pgfplots/                 # 4 data charts
+│   └── screenshots/              # 12 PNG screenshots
+│
+├── doc/                          # Documentation
+│   ├── STATUS.md                 # Project status
+│   ├── competitive-analysis.md
+│   ├── open-source-survey.md
+│   ├── implementation-plan.md
+│   └── backend/                  # 7 backend research documents
+│
+└── results/                      # Benchmark results
+    ├── npm-audit.json
+    └── charts/
+```
 
 ---
 
-## All Screens Overview
+## Technology Stack
 
-Here's how everything comes together. From the home screen to activity tracking to the leaderboard, FitQuest offers a complete experience that keeps you engaged.
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Mobile | Kotlin + Jetpack Compose | 1.9.22 |
+| Backend | Node.js + Express.js | 22 / 5.2 |
+| Database | MongoDB + Mongoose | 7.0 / 9.2 |
+| Security | JWT (HS256) + bcryptjs + Helmet | — |
+| Blockchain | Solidity (Foundry) + Base L2 | 0.8.24 |
+| Web3 Frontend | Next.js + Wagmi + RainbowKit | 14 / v2 |
+| AI/ML | Python FastAPI + XGBoost + RAG | 3.11 |
+| Geospatial | Uber H3 (Resolution 9) | 4.4 |
+| Testing | autocannon + k6 + OWASP ZAP | — |
+| Paper | LaTeX (TikZ + PGFPlots) | — |
 
-![All Screens](images/all_screens_in_one_image.jpeg)
+## Backend API Performance (50 conn, 30s)
+
+| Endpoint | Avg Latency | p99 | RPS | Errors |
+|----------|:---:|:---:|:---:|:---:|
+| GET /api/health | 3.3ms | 11ms | 13,192 | 0 |
+| GET /api/territories | 3.2ms | 10ms | 13,412 | 0 |
+| POST /api/users/login | 4.5ms | 13ms | 9,963 | 0 |
+| At 500 conn (health) | 40.3ms | 73ms | 12,265 | 0 |
+
+## Security Audit Results
+
+| Metric | Result |
+|--------|--------|
+| npm audit vulnerabilities | **0** |
+| OWASP ZAP HIGH/MEDIUM alerts | **0** |
+| JWT alg:none attack | Blocked |
+| NoSQL injection | Blocked (typeof checks) |
+| Rate limiting | 200 req/15min (global), 10 req/15min (login) |
+| Security headers | 8 (HSTS, CSP, X-Frame, etc.) |
 
 ---
+
+## License
+
+This project is part of an academic minor project at Yeshwantrao Chavan College of Engineering, Nagpur.
