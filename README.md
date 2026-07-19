@@ -1,6 +1,6 @@
 # FitQuest
 
-> **Territory-Based Gamified Fitness — Blockchain & ML**
+> **Walk. Capture. Own.** — Turn every step into territory you control on the blockchain.
 
 ---
 
