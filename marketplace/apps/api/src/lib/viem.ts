@@ -53,9 +53,10 @@ async function loadKeystoreAccount() {
   try {
     keystoreJson = readFileSync(keystorePath, 'utf-8')
   } catch {
-    console.error(`\n❌ Keystore not found at: ${keystorePath}`)
-    console.error(`   Run: cast wallet import ${config.keystoreName} --interactive\n`)
-    process.exit(1)
+    // Throw (don't process.exit) so callers can fall back to READ-ONLY mode
+    throw new Error(
+      `Keystore not found at: ${keystorePath} (run: cast wallet import ${config.keystoreName} --interactive)`
+    )
   }
 
   const password = await promptPassword()
@@ -65,8 +66,7 @@ async function loadKeystoreAccount() {
     console.log(`✅ Keystore unlocked — minter address: ${wallet.address}`)
     return privateKeyToAccount(wallet.privateKey as `0x${string}`)
   } catch {
-    console.error('\n❌ Wrong password — keystore could not be decrypted\n')
-    process.exit(1)
+    throw new Error('Wrong password — keystore could not be decrypted')
   }
 }
 
