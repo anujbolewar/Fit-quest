@@ -11,8 +11,19 @@ import { initWalletClient, publicClient } from './lib/viem'
 import { ContractService } from './services/contract.service'
 
 // ── Unlock keystore before server starts ──────────────────────────────────
+// READ-ONLY mode: if no keystore is present (e.g. Railway), the API still
+// boots and serves all read endpoints. Only admin mint/write routes fail.
 console.log('\n🔑 Territory NFT API — starting up')
-const { account, walletClient } = await initWalletClient()
+let account: any = null
+let walletClient: any = undefined
+try {
+  const w = await initWalletClient()
+  account = w.account
+  walletClient = w.walletClient
+} catch (err) {
+  console.warn('⚠️  No minter keystore — READ-ONLY mode (mint/admin writes disabled)')
+  console.warn(`   (${(err as Error)?.message ?? err})`)
+}
 
 // ── Inject into ContractService ───────────────────────────────────────────
 const contractService = new ContractService(publicClient, walletClient, account)
