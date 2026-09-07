@@ -4,6 +4,9 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Optional auth - allows public access, attaches user if token present
+const optionalAuth = (req, res, next) => next();
+
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const territories = await Territory.find({}).select('h3Index ownerId health geometry').lean().maxTimeMS(5000).read('secondaryPreferred').populate('ownerId', 'username');

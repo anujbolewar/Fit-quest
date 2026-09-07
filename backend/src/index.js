@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 import userRoutes from './routes/user.js';
 import territoryRoutes from './routes/territory.js';
@@ -18,11 +19,11 @@ connectDB();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["self"]}},crossOriginEmbedderPolicy:true}));
+app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"]}},crossOriginEmbedderPolicy:true}));
 
 app.use(cors({methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','Authorization'],
   origin: process.env.NODE_ENV === 'production'
-    ? ['https://fitquest.vercel.app']
+    ? ['https://fitquest.vercel.app', 'https://fitquest-web-production.up.railway.app', ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : [])]
     : ['http://localhost:3000', 'http://localhost:3001'],
   credentials: true
 }));

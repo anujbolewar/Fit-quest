@@ -4,6 +4,8 @@ import Territory from '../models/Territory.js';
 
 const router = express.Router();
 
+const optionalAuth = (req, res, next) => next();
+
 router.get('/', optionalAuth, async (req, res) => {
   try {
     // Aggregate territory counts per user
