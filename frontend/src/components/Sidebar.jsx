@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Map as MapIcon, History, LogOut, Hexagon, User, Target } from 'lucide-react';
+import { LayoutDashboard, Map as MapIcon, History, LogOut, Hexagon, User, Target, Store } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -61,6 +61,15 @@ export default function Sidebar() {
             </Link>);
 
         })}
+        <a
+          href="https://nft-marketplace-production-1d3b.up.railway.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-text-secondary hover:bg-[#1f1f1f] hover:text-white">
+
+          <Store className="w-5 h-5" />
+          NFT Marketplace
+        </a>
       </nav>
 
       {/* User Profile Footer */}
