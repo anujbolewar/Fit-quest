@@ -24,7 +24,7 @@ export default function MapPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Territory Map</h1>
           <p className="text-sm text-text-secondary mt-1">
-            Real-time view of Dehradun's captured hexagons.
+            Real-time view of captured hexagons near you.
           </p>
         </div>
         

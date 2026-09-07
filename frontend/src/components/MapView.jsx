@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import Map, { Source, Layer } from 'react-map-gl/maplibre';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import Map, { Source, Layer, Marker } from 'react-map-gl/maplibre';
 
 import { getUser } from '@/lib/auth';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -10,10 +10,37 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 
 
-const DEHRADUN_CENTER = {
+// Fallback center (used only if geolocation is unavailable/denied
+// and there is no data to fit bounds to)
+const FALLBACK_CENTER = {
   latitude: 30.3165,
   longitude: 78.0322,
   zoom: 12.5
+};
+
+// Collect all [lng, lat] positions from any GeoJSON geometry
+const collectPositions = (geometry, out) => {
+  if (!geometry?.coordinates) return;
+  const walk = (coords) => {
+    if (typeof coords[0] === 'number') out.push(coords);
+    else coords.forEach(walk);
+  };
+  walk(geometry.coordinates);
+};
+
+// Bounding box [[minLng, minLat], [maxLng, maxLat]] for a FeatureCollection
+const getBounds = (fc) => {
+  const positions = [];
+  (fc.features || []).forEach(f => collectPositions(f.geometry, positions));
+  if (!positions.length) return null;
+  let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+  positions.forEach(([lng, lat]) => {
+    if (lng < minLng) minLng = lng;
+    if (lat < minLat) minLat = lat;
+    if (lng > maxLng) maxLng = lng;
+    if (lat > maxLat) maxLat = lat;
+  });
+  return [[minLng, minLat], [maxLng, maxLat]];
 };
 
 // Free Dark Matter style from CARTO
@@ -22,12 +49,50 @@ const CARTO_DARK_MATTER = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style
 export default function MapView({ data }) {
   const user = getUser();
 
+  // Controlled camera + user location (fixes hardcoded-city map)
+  const mapRef = useRef(null);
+  const fittedRef = useRef(false);
+  const [viewState, setViewState] = useState(FALLBACK_CENTER);
+  const [userLocation, setUserLocation] = useState(null);
+
+  // 1) If data has features, fit the camera to the data bounds once
+  useEffect(() => {
+    if (!data?.features?.length || fittedRef.current) return;
+    const bounds = getBounds(data);
+    if (!bounds) return;
+    fittedRef.current = true;
+    const map = mapRef.current?.getMap?.();
+    if (map) {
+      map.fitBounds(bounds, { padding: 40, duration: 1000 });
+    } else {
+      const [[minLng, minLat], [maxLng, maxLat]] = bounds;
+      setViewState({
+        latitude: (minLat + maxLat) / 2,
+        longitude: (minLng + maxLng) / 2,
+        zoom: 13
+      });
+    }
+  }, [data]);
+
+  // 2) Center on the user's real location (if data didn't already set the view)
+  useEffect(() => {
+    if (!('geolocation' in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setUserLocation({ latitude, longitude });
+        if (!fittedRef.current) {
+          fittedRef.current = true;
+          setViewState({ latitude, longitude, zoom: 14 });
+        }
+      },
+      () => { /* denied/unavailable -> stay on data bounds or fallback */ },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    );
+  }, []);
+
   // Selected polygon for popup
-  const [hoverInfo, setHoverInfo] = useState(
-
-
-
-    null);
+  const [hoverInfo, setHoverInfo] = useState(null);
 
   // Dynamic styling based on owner and health
   const fillLayerStyle = useMemo(() => ({
@@ -91,11 +156,19 @@ export default function MapView({ data }) {
   return (
     <div className="w-full h-full relative cursor-crosshair">
       <Map
-        initialViewState={DEHRADUN_CENTER}
+        ref={mapRef}
+        {...viewState}
+        onMove={(e) => setViewState(e.viewState)}
         mapStyle={CARTO_DARK_MATTER}
         interactiveLayerIds={['territories-fill']}
         onMouseMove={onHover}
         onMouseLeave={() => setHoverInfo(null)}>
+
+        {userLocation &&
+        <Marker latitude={userLocation.latitude} longitude={userLocation.longitude} anchor="center">
+            <div className="w-4 h-4 rounded-full bg-brand border-2 border-white shadow-[0_0_12px_#FC4C02]" title="You are here" />
+          </Marker>
+        }
         
         {data &&
         <Source id="territories" type="geojson" data={data}>
