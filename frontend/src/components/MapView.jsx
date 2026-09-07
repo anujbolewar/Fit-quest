@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import Map, { Source, Layer, Marker } from 'react-map-gl/maplibre';
+import { LocateFixed } from 'lucide-react';
 
 import { getUser } from '@/lib/auth';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -46,8 +47,24 @@ const getBounds = (fc) => {
 // Free Dark Matter style from CARTO
 const CARTO_DARK_MATTER = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 
-export default function MapView({ data }) {
+export default function MapView({ data, showFilter = false }) {
   const user = getUser();
+
+  // Territory filter chips — default: only mine
+  const [filter, setFilter] = useState(user?._id ? 'mine' : 'all');
+
+  const filteredData = useMemo(() => {
+    if (!showFilter || !data?.features) return data;
+    const mine = String(user?._id || 'unauthenticated_user');
+    const feats = data.features.filter((f) => {
+      const owner = String(f.properties?.ownerId ?? '');
+      if (filter === 'mine') return owner === mine;
+      if (filter === 'theirs') return owner !== 'neutral' && owner !== mine;
+      if (filter === 'captured') return owner !== 'neutral';
+      return true; // all
+    });
+    return { ...data, features: feats };
+  }, [data, filter, showFilter, user?._id]);
 
   // Controlled camera + user location (fixes hardcoded-city map)
   const mapRef = useRef(null);
@@ -55,10 +72,12 @@ export default function MapView({ data }) {
   const [viewState, setViewState] = useState(FALLBACK_CENTER);
   const [userLocation, setUserLocation] = useState(null);
 
-  // 1) If data has features, fit the camera to the data bounds once
+  // 1) Fit the camera to the visible (filtered) data bounds.
+  // Re-fits whenever the filter changes; skips when the filter is empty
+  // so geolocation/fallback can take over instead.
   useEffect(() => {
-    if (!data?.features?.length || fittedRef.current) return;
-    const bounds = getBounds(data);
+    if (!filteredData?.features?.length) return;
+    const bounds = getBounds(filteredData);
     if (!bounds) return;
     fittedRef.current = true;
     const map = mapRef.current?.getMap?.();
@@ -72,7 +91,7 @@ export default function MapView({ data }) {
         zoom: 13
       });
     }
-  }, [data]);
+  }, [filteredData]);
 
   // 2) Center on the user's real location (if data didn't already set the view)
   useEffect(() => {
@@ -141,6 +160,25 @@ export default function MapView({ data }) {
     }
   };
 
+  // "Go to my location" button — flies the camera to live GPS fix
+  const flyToUser = () => {
+    if (!('geolocation' in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setUserLocation({ latitude, longitude });
+        const map = mapRef.current?.getMap?.();
+        if (map) {
+          map.flyTo({ center: [longitude, latitude], zoom: 14, duration: 1200 });
+        } else {
+          setViewState({ latitude, longitude, zoom: 14 });
+        }
+      },
+      () => { /* denied/unavailable -> stay put */ },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    );
+  };
+
   const onHover = (event) => {
     const { features, point: { x, y } } = event;
     const hoveredFeature = features && features[0];
@@ -170,8 +208,8 @@ export default function MapView({ data }) {
           </Marker>
         }
         
-        {data &&
-        <Source id="territories" type="geojson" data={data}>
+        {filteredData &&
+        <Source id="territories" type="geojson" data={filteredData}>
             {/* @ts-ignore */}
             <Layer {...fillLayerStyle} />
             {/* @ts-ignore */}
@@ -237,6 +275,31 @@ export default function MapView({ data }) {
           </div>
         }
       </Map>
+
+      {/* Territory filter chips */}
+      {showFilter &&
+      <div className="absolute top-3 left-3 z-10 flex gap-2">
+          {[['mine', 'Mine'], ['theirs', 'Theirs'], ['captured', 'Captured'], ['all', 'All']].map(([value, label]) =>
+        <button
+          key={value}
+          onClick={() => setFilter(value)}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all backdrop-blur-sm border ${
+          filter === value ?
+          'bg-brand text-white border-brand shadow-[0_0_12px_rgba(252,76,2,0.4)]' :
+          'bg-black/50 text-text-secondary border-[#2a2a2a] hover:text-white'}`}>
+              {label}
+            </button>
+        )}
+        </div>
+      }
+
+      {/* Go to my location */}
+      <button
+        onClick={flyToUser}
+        title="Go to my location"
+        className="absolute bottom-6 right-3 z-10 w-10 h-10 rounded-full bg-black/60 backdrop-blur-sm border border-[#2a2a2a] text-white flex items-center justify-center hover:bg-brand hover:border-brand transition-all shadow-lg">
+        <LocateFixed className="w-5 h-5" />
+      </button>
     </div>);
 
 }

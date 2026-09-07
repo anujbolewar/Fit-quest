@@ -51,7 +51,7 @@ export default function MapPage() {
           </div> :
         null}
 
-        <MapView data={territoriesGeoJSON} />
+        <MapView data={territoriesGeoJSON} showFilter />
       </div>
     </div>);
 
