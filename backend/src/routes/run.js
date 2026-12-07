@@ -25,9 +25,13 @@ router.post('/', protect, async (req, res) => {
       return res.status(400).json({ message: 'Invalid distance value' });
     }
 
+    // Clients send the LineString either flat or wrapped in .geometry; the
+    // schema stores flat GeoJSON, so unwrap once here.
+    const geo = route && route.geometry ? route.geometry : route;
+
     let capturedIndexes = [];
-    if (route && route.geometry && route.geometry.coordinates) {
-      capturedIndexes = await processRunCaptures(req.user.id, route.geometry.coordinates);
+    if (geo && geo.coordinates) {
+      capturedIndexes = await processRunCaptures(req.user.id, geo.coordinates);
     }
     
     const run = await Run.create({
@@ -37,7 +41,7 @@ router.post('/', protect, async (req, res) => {
       endTime: endTime || new Date(),
       totalDistance: totalDistance || 0,
       averagePace: averagePace || 0,
-      route,
+      route: geo,
       territoriesCaptured: [...new Set(capturedIndexes)]
     });
 
