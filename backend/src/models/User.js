@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: {
       type: String,
       required: true,
+      select: false, // never serialize the hash; login opts back in
     },
     currentStreak: {
       type: Number,
