@@ -6,11 +6,11 @@ import { Flame, MapPin, Route, Loader2, Play } from 'lucide-react';
 import StatCard from '@/components/StatCard';
 import ActivityFeed from '@/components/ActivityFeed';
 import DailyChallenges from '@/components/DailyChallenges';
-import { getUser } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 
 
 export default function DashboardPage() {
-  const user = getUser();
+  const user = getCurrentUser();
 
   // Fetch current user stats (streak, total distance, etc)
   const { data: userProfile, isLoading: isProfileLoading } = useQuery({

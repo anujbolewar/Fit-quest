@@ -30,6 +30,22 @@ FitQuest transforms physical activity into a territorial conquest game. Walk, ru
 
 ## Quick Start
 
+### Just want to look around?
+
+```bash
+cd frontend && npm install && npm run dev
+# Open http://localhost:3000 and click "Explore the demo"
+```
+
+The web app works with **no account and no backend**. Anyone opening it can hit
+"Explore the demo" on the landing page (or "Continue as a guest" on the login
+screen) and click through the dashboard, map, run tracker, history and
+leaderboard with sample data held in the browser. A banner marks the demo, and
+**Log In** / **Create account** stay one click away in the sidebar. Signing in
+leaves demo mode and switches every request back to the real API.
+
+### Full stack
+
 ```bash
 # 1. Start MongoDB
 ./mongodb/mongod --dbpath /tmp/mongo-data --fork --logpath /tmp/mongo.log

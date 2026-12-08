@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Trophy, Medal, Hexagon, Route, Loader2 } from 'lucide-react';
-import { getUser } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 
 
 
@@ -15,7 +15,7 @@ import { getUser } from '@/lib/auth';
 
 
 export default function LeaderboardPage() {
-  const currentUser = getUser();
+  const currentUser = getCurrentUser();
 
   const { data: leaderboard, isLoading } = useQuery({
     queryKey: ['leaderboard'],
@@ -109,7 +109,7 @@ export default function LeaderboardPage() {
               </thead>
               <tbody className="divide-y divide-[#2a2a2a]">
                 {leaderboard.map((user) => {
-                const isCurrentUser = currentUser?.id === user._id;
+                const isCurrentUser = currentUser?._id === user._id;
 
                 return (
                   <tr

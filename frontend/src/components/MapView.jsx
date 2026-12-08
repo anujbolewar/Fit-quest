@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import Map, { Source, Layer, Marker } from 'react-map-gl/maplibre';
 import { LocateFixed } from 'lucide-react';
 
-import { getUser } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 
@@ -48,7 +48,7 @@ const getBounds = (fc) => {
 const CARTO_DARK_MATTER = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 
 export default function MapView({ data, showFilter = false }) {
-  const user = getUser();
+  const user = getCurrentUser();
 
   // Territory filter chips — default: only mine
   const [filter, setFilter] = useState(user?._id ? 'mine' : 'all');

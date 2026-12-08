@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Map as MapIcon, History, LogOut, Hexagon, User, Target, Store } from 'lucide-react';
+import { LayoutDashboard, Map as MapIcon, History, LogIn, LogOut, Hexagon, User, Target, Store } from 'lucide-react';
 import { logout } from '@/lib/auth';
+import useIsGuest from '@/lib/useGuest';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 
@@ -12,6 +13,7 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const guest = useIsGuest();
 
   useEffect(() => {
     api.get('/users/profile').then(res => setUser(res.data)).catch(() => {});
@@ -83,18 +85,36 @@ export default function Sidebar() {
               {user?.username || 'Runner'}
             </p>
             <p className="text-xs text-text-secondary truncate">
-              {user?.email || ''}
+              {guest ? 'Demo mode \u00b7 not signed in' : user?.email || ''}
             </p>
           </div>
         </div>
-        
+
+        {guest ?
+        <div className="space-y-2">
+            <Link
+            href="/login"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand text-white font-semibold hover:bg-brand-light transition-colors">
+
+              <LogIn className="w-5 h-5" />
+              Log In
+            </Link>
+            <Link
+            href="/signup"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#2a2a2a] text-text-secondary hover:text-white hover:border-[#3f3f3f] transition-colors">
+
+              Create account
+            </Link>
+          </div> :
+
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-text-secondary hover:bg-red-500/10 hover:text-red-400 transition-colors">
-          
-          <LogOut className="w-5 h-5" />
-          Log Out
-        </button>
+
+            <LogOut className="w-5 h-5" />
+            Log Out
+          </button>
+        }
       </div>
     </aside>);
 

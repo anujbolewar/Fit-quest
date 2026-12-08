@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { getToken, logout } from './auth';
+import { getToken, isGuest, logout } from './auth';
+import { resolveDemoRequest } from './demo';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -10,9 +11,43 @@ export const api = axios.create({
   }
 });
 
+/**
+ * In guest/demo mode, answer the request locally instead of sending it.
+ * Axios lets us swap the adapter per request, so no network call is made
+ * and the app works with no backend running.
+ */
+const demoAdapter = (config) => {
+  const url = (config.url || '').replace(config.baseURL || '', '');
+  const body =
+    typeof config.data === 'string' ? JSON.parse(config.data || '{}') : config.data || {};
+  const result = resolveDemoRequest(config.method, url, body);
+
+  if (!result) {
+    return Promise.reject(
+      Object.assign(new Error('Not available in demo mode'), {
+        config,
+        response: { status: 501, data: { message: 'Not available in demo mode' }, config }
+      })
+    );
+  }
+
+  return Promise.resolve({
+    data: result.data,
+    status: result.status,
+    statusText: 'OK',
+    headers: {},
+    config
+  });
+};
+
 // Add a request interceptor to attach the auth token
 api.interceptors.request.use(
   (config) => {
+    if (isGuest() && !getToken()) {
+      config.adapter = demoAdapter;
+      return config;
+    }
+
     const token = getToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -30,7 +65,7 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !isGuest()) {
       // Token expired or invalid, clear local storage and force re-login
       if (typeof window !== 'undefined') {
         logout();

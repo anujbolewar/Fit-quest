@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Hexagon } from 'lucide-react';
+import DemoLaunchButton from '@/components/DemoLaunchButton';
 
 export default function LandingPage() {
   return (
@@ -29,6 +30,15 @@ export default function LandingPage() {
           <Link href="/login" className="btn-outline py-4 px-8 text-lg w-full sm:w-auto bg-black/50 backdrop-blur-sm">
             Log In
           </Link>
+        </div>
+
+        <div className="mt-6 animate-fade-in-up stagger-3">
+          <DemoLaunchButton className="inline-flex items-center justify-center gap-2 text-text-secondary hover:text-white underline underline-offset-4 decoration-dotted transition-colors">
+            Explore the demo &mdash; no account needed
+          </DemoLaunchButton>
+          <p className="mt-2 text-sm text-[#6f6f6f]">
+            Sample data, runs through every screen. Nothing is saved to an account.
+          </p>
         </div>
       </main>
 

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Hexagon, Loader2, ArrowRight } from 'lucide-react';
 import { api } from '@/lib/api';
-import { saveToken, saveUser } from '@/lib/auth';
+import { exitDemo, saveToken, saveUser } from '@/lib/auth';
+import DemoLaunchButton from '@/components/DemoLaunchButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function LoginPage() {
       const response = await api.post('/users/login', { email, password });
       const data = response.data;
 
+      exitDemo();
       saveToken(data.token);
       saveUser({ _id: data._id, username: data.username, email: data.email });
 
@@ -108,7 +110,12 @@ export default function LoginPage() {
           </form>
         </div>
 
-        {/* Footer Link */}
+        {/* Guest access */}
+        <div className="mt-4 text-center">
+          <DemoLaunchButton className="inline-flex items-center justify-center gap-2 text-sm text-text-secondary hover:text-white underline underline-offset-4 decoration-dotted transition-colors">
+            Just looking? Continue as a guest
+          </DemoLaunchButton>
+        </div>
         <p className="text-center mt-6 text-text-secondary">
           Don't have an account?{' '}
           <Link href="/signup" className="text-brand hover:text-brand-light font-medium transition-colors">
